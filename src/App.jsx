@@ -1,48 +1,75 @@
+import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react'
 import { MdDelete } from "react-icons/md";
+import { IoIosAdd } from "react-icons/io";
+import { IoMdClose } from "react-icons/io";
 
 function App() {
-  const [bookmarks, setBookmarks] = useState([
-    {
-      _id: 1,
-      title: "Youtube",
-      link: "https://youtube.com",
-      isCompleted: false
-    },
-    {
-      _id: 2,
-      title: "Google",
-      link: "https://google.com",
-      isCompleted: false
-    },
-  ])
+  const [bookmarks, setBookmarks] = useState([{
+    _id: nanoid(6),
+    link: 'https://youtube.com',
+    title: 'Youtube',
+    isChecked: false,
+  }])
+  const [title, setTitle] = useState('');
+  const [url, setUrl] = useState('');
 
   function handleOnChange(_id) {
-    setBookmarks((prev) => prev.filter((element) => element._id === _id ? { ...element, isCompleted: true } : element))
+    setBookmarks((prev) => prev.map((element) => {
+      if (element._id === _id) {
+        return { ...element, isChecked: !element.isChecked };
+      }
+      return element;
+    }))
   }
 
-  useEffect(() => {
-    console.log(bookmarks);
-  })
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!title || !url) return;
+
+    setBookmarks((prev) => [...prev, {
+      _id: nanoid(6),
+      title: title,
+      link: url,
+      isChecked: false
+    }])
+
+    setTitle('');
+    setUrl('');
+  }
+
 
   return (
     <>
-      <div className='border border-black w-[90%] sm:w-1/2 mx-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-3 flex flex-col gap-6 rounded-md min-h-1/2'>
+      <div className='border border-black w-[90%] sm:w-1/2 mx-auto absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-3 flex flex-col gap-6 rounded-md min-h-1/2 max-h-100 overflow-y-auto'>
         <h1 className='text-2xl uppercase text-blue-500 font-bold'>Book Marks</h1>
-        <div className='w-full'>
-          <div>
-            <div className='px-3 py-2 my-2 flex justify-end rounded-md bg-gray-300'>
-              <button onClick={() => setBookmarks(prev => prev.filter((element) => element.isCompleted !== true))}>
+        <div className='w-full flex flex-col gap-3'>
+          <form className='border-b border-gray-500 pb-6 flex flex-col sm:flex-row gap-2' onSubmit={handleSubmit}>
+            <div className='w-[80%] sm:1/2 flex flex-col sm:flex-row gap-2'>
+              <input type="text" className='border px-1 py-1 outline-none rounded-md w-full placeholder:text-gray-600' placeholder='Enter title here...' value={title} onChange={(e) => setTitle(e.target.value)} />
+            </div>
+            <div className='w-[80%] sm:1/2 flex flex-col sm:flex-row gap-2'>
+              <input type="text" className='border px-1 py-1 outline-none rounded-md w-full placeholder:text-gray-600' placeholder='Enter url...' value={url} onChange={(e) => setUrl(e.target.value)} />
+            </div>
+            <button type='submit' className='bg-blue-600 w-[80%] sm:w-fit flex items-center gap-1 justify-end py-1.5 flex-row-reverse px-3 rounded-md uppercase text-white font-bold cursor-pointer active:scale-95 transition-all ease-in-out duration-150' >Add <IoIosAdd className='text-2xl' /> </button>
+          </form>
+          {
+            bookmarks.some((bookmark) => bookmark.isChecked) && <div className='px-3 py-2 my-2 flex justify-between rounded-md bg-gray-300'>
+              <button className='font-bold text-green-500 text-sm flex items-center gap-3 cursor-pointer'>
+                <IoMdClose className='text-xl' />
+                <span className='uppercase'>Selected ({bookmarks.filter(element => element.isChecked === true).length})</span>
+              </button>
+              <button onClick={() => setBookmarks(prev => prev.filter((element) => element.isChecked !== true))}>
                 <MdDelete className='text-red-600 text-lg cursor-pointer' />
               </button>
             </div>
-          </div>
+          }
           <ul className='flex flex-col gap-3'>
             {
               bookmarks.map(({ _id, link, title, isCompleted }) => {
                 return (<li key={_id} className='flex gap-5 items-center hover:text-blue-500'>
                   <div>
-                    <input type="checkbox" id={_id} onChange={() => setBookmarks((prev) => prev.filter((element) => element._id === _id ? { ...element, isCompleted: true } : element))} />
+                    <input type="checkbox" id={_id} onChange={() => handleOnChange(_id)} />
                   </div>
                   <div className='mb-1'>
                     <a href={link} target='_Blank'>{title}</a>
@@ -52,7 +79,7 @@ function App() {
             }
           </ul>
         </div>
-      </div>
+      </div >
     </>
   )
 }
